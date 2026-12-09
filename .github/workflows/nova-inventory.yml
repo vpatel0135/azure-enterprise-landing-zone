@@ -22,17 +22,25 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Summarize Azure resource counts by type
+      - name: Check Azure inventory access
+        id: inventory
         shell: bash
         env:
           SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         run: |
-          set -euo pipefail
-          inventory=$(az resource list --subscription "$SUBSCRIPTION_ID" --query '[].type' --output json --only-show-errors)
-          {
-            echo '## Azure resource counts by type'
-            echo
-            echo '| Type | Count |'
-            echo '| --- | ---: |'
-            jq -r 'group_by(.)[] | "| \(.[0]) | \(length) |"' <<< "$inventory"
-          } >> "$GITHUB_STEP_SUMMARY"
+          if ! az resource list --subscription "$SUBSCRIPTION_ID" --output none >/dev/null 2>&1; then
+            echo "::error::Azure inventory query failed."
+            exit 1
+          fi
+
+      - name: Publish inventory result
+        if: always()
+        shell: bash
+        env:
+          INVENTORY_OUTCOME: ${{ steps.inventory.outcome }}
+        run: |
+          if [[ "$INVENTORY_OUTCOME" == success ]]; then
+            echo 'Azure inventory check passed.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Azure inventory check failed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
