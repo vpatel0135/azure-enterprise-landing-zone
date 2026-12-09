@@ -1,0 +1,46 @@
+name: NOVA Azure inventory
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  inventory:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: nova-inventory
+    permissions:
+      id-token: write
+    env:
+      AZURE_CORE_OUTPUT: none
+    steps:
+      - name: Sign in as NOVA
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.NOVA_AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Check Azure inventory access
+        id: inventory
+        shell: bash
+        env:
+          SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          if ! az resource list --subscription "$SUBSCRIPTION_ID" --output none >/dev/null 2>&1; then
+            echo "::error::Azure inventory query failed."
+            exit 1
+          fi
+
+      - name: Publish inventory result
+        if: always()
+        shell: bash
+        env:
+          INVENTORY_OUTCOME: ${{ steps.inventory.outcome }}
+        run: |
+          if [[ "$INVENTORY_OUTCOME" == success ]]; then
+            echo 'Azure inventory check passed.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Azure inventory check failed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
