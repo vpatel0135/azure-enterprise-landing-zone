@@ -17,7 +17,7 @@ The wedding ran successfully, guests had a clear place to find current informati
 
 ## Project status
 
-Architecture decisions 0001–0008 are accepted. The lab profile is deployed in Azure with remote state, management groups, policy, group-based RBAC, monitoring, cost-conscious hub-and-spoke networking, and GitHub OIDC identities. The first governed workload is live in Azure Static Web Apps with isolated non-production and production delivery, custom domains, managed TLS, and privacy-safe demonstration data.
+Architecture decisions 0001–0008 are accepted. The lab profile demonstrates remote state, management groups, policy, group-based RBAC, monitoring, cost-conscious hub-and-spoke networking, and GitHub OIDC identities. The showcase-only connectivity root is disabled by default; its source and historical deployment evidence remain available for optional future recreation. The diagram below documents the reference architecture, not a guarantee that every component is currently deployed. The first governed workload is live in Azure Static Web Apps with isolated non-production and production delivery, custom domains, managed TLS, and privacy-safe demonstration data.
 
 ## Architecture
 
