@@ -38,7 +38,7 @@ locals {
 }
 
 resource "azurerm_resource_group" "network" {
-  for_each = local.networks
+  for_each = var.enable_connectivity_demo ? local.networks : {}
 
   name     = each.value.resource_group_name
   location = var.location
@@ -46,7 +46,7 @@ resource "azurerm_resource_group" "network" {
 }
 
 resource "azurerm_virtual_network" "network" {
-  for_each = local.networks
+  for_each = var.enable_connectivity_demo ? local.networks : {}
 
   name                = each.value.vnet_name
   resource_group_name = azurerm_resource_group.network[each.key].name
@@ -56,7 +56,7 @@ resource "azurerm_virtual_network" "network" {
 }
 
 resource "azurerm_network_security_group" "network" {
-  for_each = local.networks
+  for_each = var.enable_connectivity_demo ? local.networks : {}
 
   name                = each.value.nsg_name
   resource_group_name = azurerm_resource_group.network[each.key].name
@@ -65,7 +65,7 @@ resource "azurerm_network_security_group" "network" {
 }
 
 resource "azurerm_subnet" "network" {
-  for_each = local.networks
+  for_each = var.enable_connectivity_demo ? local.networks : {}
 
   name                 = each.value.subnet_name
   resource_group_name  = azurerm_resource_group.network[each.key].name
@@ -77,13 +77,25 @@ resource "azurerm_subnet" "network" {
 }
 
 resource "azurerm_subnet_network_security_group_association" "network" {
-  for_each = local.networks
+  for_each = var.enable_connectivity_demo ? local.networks : {}
 
   subnet_id                 = azurerm_subnet.network[each.key].id
   network_security_group_id = azurerm_network_security_group.network[each.key].id
 }
 
+moved {
+  from = azurerm_virtual_network_peering.hub_to_demo
+  to   = azurerm_virtual_network_peering.hub_to_demo[0]
+}
+
+moved {
+  from = azurerm_virtual_network_peering.demo_to_hub
+  to   = azurerm_virtual_network_peering.demo_to_hub[0]
+}
+
 resource "azurerm_virtual_network_peering" "hub_to_demo" {
+  count = var.enable_connectivity_demo ? 1 : 0
+
   name                      = "peer-hub-to-demo"
   resource_group_name       = azurerm_resource_group.network["hub"].name
   virtual_network_name      = azurerm_virtual_network.network["hub"].name
@@ -96,6 +108,8 @@ resource "azurerm_virtual_network_peering" "hub_to_demo" {
 }
 
 resource "azurerm_virtual_network_peering" "demo_to_hub" {
+  count = var.enable_connectivity_demo ? 1 : 0
+
   name                      = "peer-demo-to-hub"
   resource_group_name       = azurerm_resource_group.network["demo"].name
   virtual_network_name      = azurerm_virtual_network.network["demo"].name

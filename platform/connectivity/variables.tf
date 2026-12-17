@@ -36,3 +36,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "enable_connectivity_demo" {
+  description = "Opt in to the historical hub-and-spoke showcase; disabled by default so unused Azure networking is not deployed."
+  type        = bool
+  default     = false
+}

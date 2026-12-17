@@ -1,3 +1,6 @@
 tenant_id       = "00000000-0000-0000-0000-000000000000"
 subscription_id = "00000000-0000-0000-0000-000000000000"
 location        = "eastus2"
+
+# Disabled by default; explicitly opt in only for a future showcase deployment.
+enable_connectivity_demo = false
